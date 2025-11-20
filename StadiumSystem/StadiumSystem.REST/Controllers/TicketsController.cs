@@ -1,6 +1,7 @@
 using System;                       
 using System.Collections.Generic;   
-using System.Threading.Tasks;     
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using StadiumSystem.Common;
@@ -20,10 +21,10 @@ namespace StadiumSystem.REST.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<ActionResult<IEnumerable<TicketDto>>> GetAll()
         {
             var tickets = await _service.ReadAllAsync();
-
             var dtos = tickets.Select(t => new TicketDto
             {
                 Id = t.Id,
@@ -32,11 +33,11 @@ namespace StadiumSystem.REST.Controllers
                 Type = t is VipTicket ? "VIP" : "Standard",
                 Details = t is StandardTicket s ? $"S:{s.Sector}/R:{s.Row}" : ((VipTicket)t).LoungeName
             });
-
             return Ok(dtos);
         }
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<ActionResult<TicketDto>> GetById(Guid id)
         {
             var t = await _service.ReadAsync(id);
@@ -53,6 +54,7 @@ namespace StadiumSystem.REST.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "User,Manager,Admin")]
         public async Task<ActionResult> Create(CreateTicketDto dto)
         {
             TicketBase newTicket;
@@ -73,6 +75,7 @@ namespace StadiumSystem.REST.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(Guid id)
         {
             var ticket = await _service.ReadAsync(id);
