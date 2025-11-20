@@ -9,5 +9,6 @@
 	
 	<ItemGroup>
 		<ProjectReference Include="..\StadiumSystem.Common\StadiumSystem.Common.csproj" />
+		<ProjectReference Include="..\StadiumSystem.Infrastructure\StadiumSystem.Infrastructure.csproj" />
 	</ItemGroup>
 </Project>
