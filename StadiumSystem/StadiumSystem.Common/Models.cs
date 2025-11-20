@@ -42,7 +42,9 @@ namespace StadiumSystem.Common
         public int Seat { get; set; }
 
         public event TicketStatusHandler OnEnter;
-        
+
+        private static readonly Random _rnd = new Random();
+
         public StandardTicket() { }
 
         public StandardTicket(string eventName, double price, string sector, int row, int seat)
@@ -51,6 +53,20 @@ namespace StadiumSystem.Common
             Sector = sector;
             Row = row;
             Seat = seat;
+        }
+
+        public static StandardTicket CreateNew()
+        {
+            string[] events = { "Metallica Concert", "Football Final", "Opera", "Theater" };
+            string[] sectors = { "A", "B", "C", "FanZone" };
+
+            return new StandardTicket(
+                events[_rnd.Next(events.Length)],   // Випадкова подія
+                _rnd.Next(20, 200),                 // Ціна від 20 до 200
+                sectors[_rnd.Next(sectors.Length)], // Випадковий сектор
+                _rnd.Next(1, 50),                   // Ряд
+                _rnd.Next(1, 100)                   // Місце
+            );
         }
 
         public void EnterStadium()
